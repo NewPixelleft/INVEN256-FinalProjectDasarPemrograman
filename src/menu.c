@@ -36,9 +36,9 @@ void showData(Menu *self, Inventory **inventory){
 
 void Exit(Menu  *self, Inventory **inventory){
     if (*inventory != NULL){
-        free(*inventory);
+        freeInventory(*inventory);
         *inventory = NULL;
-        exitAlternateScreen();
+        // exitAlternateScreen();
     }
 }
 

@@ -43,13 +43,11 @@ int main(void){
     //enable_ansi();
 
     int chosenInput = MENUSIZE-1;
-
-    enterAlternateScreen();
+    //
+    // enterAlternateScreen();
     clearTerminal();
 
     renderUIHeader("INVEN256 Inventory Management System");
-
-    Inventory *tempInventory = (Inventory*)malloc(1 * sizeof(Inventory));
 
     int n = MENUSIZE - 1;
     while(true){
@@ -67,8 +65,8 @@ int main(void){
             chosenInput--;
         }
         else if (ch == enter){
-            menuCallback(MenuPtr[chosenInput], &tempInventory);
-            if (tempInventory == NULL){
+            menuCallback(MenuPtr[chosenInput], &mainInventory);
+            if (mainInventory == NULL){
                 return 0;
             }
         }

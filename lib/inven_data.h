@@ -55,7 +55,7 @@ int addItem(Inventory *inventory, Item item);
 // statusCode loadInventory(Inventory *inventory, FILE *file);
 // Item *binarySearchID(Inventory *inventory, int id);
 bool isValidItem(Item *item);
-
+void freeInventory(Inventory *inventory);
 
 void printFormattedCurrency(float value);
 void printItem(Item *item);

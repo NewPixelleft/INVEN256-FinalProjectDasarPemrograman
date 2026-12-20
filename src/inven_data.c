@@ -290,3 +290,11 @@ void printInventory(Inventory *inventory){
         printItem(&inventory->items[i]);
     }
 }
+
+void freeInventory(Inventory *inventory){
+    if (inventory == NULL) 
+        return;
+    if (inventory->items != NULL)
+        free(inventory->items);
+    free(inventory);
+}

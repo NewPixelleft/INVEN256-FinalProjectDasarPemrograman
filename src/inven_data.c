@@ -10,6 +10,14 @@ const char *strFileIndicator[]= {
     [ITEMPRICE] = "PRICE"
 };
 
+const char *typeName[] = {
+    [semen] = "Semen",
+    [cat] = "Cat",
+    [keramik] = "Keramik",
+    [sanitasi] = "Sanitasi",
+    [elektronik] = "Elektronik"
+};
+
 int getFileIndicator(char buffer[]){
     for (int i = GROUPINIT; i < endofFileIndicator; i++){
         if (strequal(buffer, strFileIndicator[i]))
@@ -80,27 +88,205 @@ bool isValidItem(Item *item){
     return item->name[0] != '\0';
 }
 
+void __writeItem(const Item *item, FILE *file){
+    fprintf(file, "\nITEM\n");
+
+    fprintf(file, "\tNAME\t\"%s\"\n", item->name);
+    fprintf(file, "\tDESC\t\"%s\"\n", item->desc);
+    fprintf(file, "\tPRICE\t\"%.2f\"\n", item->price); 
+
+    fprintf(file, "ENDITEM\n");
+}
+
+int writeInventory (Inventory *inventory, FILE *file){
+    if (file == NULL) return -1;
+
+    // foreach elements in inventory 
+    if (inventory->size == 0)
+        return -1;
+    
+    int groupcode = -1;
+    for (size_t i = 0; i < inventory->size; i++){
+        int currentGroup = inventory->items[i].type;
+        if (currentGroup != groupcode){
+            fprintf(file, "\nENDGROUP\n\nGROUP %d\n", currentGroup);
+            groupcode = currentGroup;
+        }
+        __writeItem(&inventory->items[i], file);
+    }
+    fprintf(file, "\nENDGROUP");
+    return 1;
+}
+
+int __reallocInventory(Inventory *inventory){
+    Item *tmp = (Item*)realloc(inventory->items, 
+                (inventory->actualSize + CHUNK) * sizeof(Item)
+                );
+    if (tmp == NULL){
+        return -1;
+    }
+    else {
+        inventory->items = tmp;
+        inventory->actualSize += CHUNK;
+        return 1;
+    }
+}
+
+int addItem(Inventory *inventory, Item item){
+    if (inventory->size == inventory->actualSize){
+        int __st = __reallocInventory(inventory);
+        if (__st != 1)
+            return -1;
+    }
+    inventory->items[inventory->size++] = item;
+    return 1;
+}
+
+void addRemaining(char *dest, size_t capacity, const char *src){
+    while (isspace((unsigned char)*src))
+        src++;
+
+    size_t len = strlen(dest);
+
+    if (len >= capacity - 1)
+        return;
+
+    strncat(dest, src, capacity - len - 1);
+}
+
+Item parseItemFromFile(FILE *file){
+    Item retval = {
+        .type = -1,
+        .name = "XXXNOTAVAILABLEXXX",
+        .desc = "-",
+        .price = -1
+    };
+
+    char buffer[1024];
+    char indicator[128];
+    int offset;
+
+    while (fgets(buffer, sizeof(buffer), file) != NULL){
+        offset = 0;
+
+        if (sscanf(buffer, " %127s%n", indicator, &offset) != 1)
+            continue;
+
+        if (strequal(indicator, strFileIndicator[ITEMNAME])){
+            retval.name[0] = '\0';
+            addRemaining(retval.name, sizeof(retval.name), buffer + offset);
+        }
+        else if (strequal(indicator, strFileIndicator[ITEMDESC])){
+            retval.desc[0] = '\0';
+            addRemaining(retval.desc, sizeof(retval.desc), buffer + offset);
+        }
+        else if (strequal(indicator, strFileIndicator[ITEMPRICE])){
+            sscanf(buffer + offset, "%f", &retval.price);
+        }
+        else if (strequal(indicator, strFileIndicator[ITEMEND])){
+            break;
+        }
+        else {
+            break;
+        }
+    }
+
+    return retval;
+}
+
 // here is the idea 
-// we hold like 1024 ITEM buffer 
+// we hold like CHUNK ITEM buffer 
 // and if that buffer ever gets like overinserted, we flush the buffer content
 // into the Inventory.items; Then we repeat the cycle
+// nah we just do direct into the memory lol 
+
+
 Inventory *readInventory(FILE *file){
     if (file == NULL) return NULL;
-    // file should begin with a 
 
-    Inventory *inventoryResult = (Inventory*)calloc(1, sizeof(Inventory));
+    Inventory *inventoryResult = (Inventory*) calloc(1, sizeof(Inventory));
+    if (inventoryResult == NULL) return NULL;
+
     inventoryResult->size = 0;
+    inventoryResult->actualSize = CHUNK;
 
-    int currentType = -1; // assume it's none 
+    inventoryResult->items = (Item*)calloc(CHUNK, sizeof(Item));
+    if (inventoryResult->items == NULL){
+        free(inventoryResult);
+        return NULL;
+    }
 
-    Item itemBuffer[1024];
+    int currentType = -1;
+
     char linebuf[1024];
     char strbuf[1024];
 
-    bool lastItemValid = false;
     while (fgets(linebuf, sizeof(linebuf), file) != NULL){
         linebuf[strcspn(linebuf, "\r\n")] = '\0';
-        sscanf(linebuf, "%s", strbuf);
-        
+
+        if (sscanf(linebuf, "%1023s", strbuf) != 1)
+            continue;
+
+        if (strequal(strbuf, strFileIndicator[GROUPINIT])){
+            sscanf(linebuf, "%*s %d", &currentType);
+        }
+
+        else if (strequal(strbuf, strFileIndicator[GROUPEND])){
+            currentType = -1;
+        }
+
+        else if (strequal(strbuf, strFileIndicator[ITEMINIT])){
+            Item temp = parseItemFromFile(file);
+
+            if (currentType == -1)
+                continue;
+
+            temp.type = currentType;
+
+            if (inventoryResult->size == inventoryResult->actualSize){
+                if (__reallocInventory(inventoryResult) != 1){
+                    free(inventoryResult->items);
+                    free(inventoryResult);
+                    return NULL;
+                }
+            }
+
+            inventoryResult->items[inventoryResult->size++] = temp;
+        }
+    }
+
+    return inventoryResult;
+}
+
+void printFormattedCurrency(float value){
+    char buffer[128]; // this is sad because how weak rupiah today is 
+    snprintf(buffer, sizeof(buffer), "%.0f", value);
+    size_t len = strlen(buffer);
+
+    resprintf("Rp");
+    for (size_t i = 0; i < len; i++){
+        char tmp = buffer[i];
+        if ((len-i) % 3 == 0 && i != 0) resprintf(".");
+        resprintf("%c", tmp);
+    }
+    resprintfln(",%.0f", (value - floor(value)) * 100);
+}
+
+void printItem(Item *item){
+    resprintfln(ANSI_BOLD   "[+] %s\n", item->name);
+    resprintfln(ANSI_ITALIC "    %s\n", typeName[max(item->type, 0)]);
+    resprintfln(            "    %s\n", item->desc);
+    resprintf(              "    ");
+        printFormattedCurrency(item->price);
+    resprintfln("");
+}
+
+void printInventory(Inventory *inventory){
+    if (inventory->size == 0) 
+        return; 
+    
+    for (size_t i = 0; i < inventory->size; i++){
+        resprintfln(ANSI_BOLD "%zu", i);
+        printItem(&inventory->items[i]);
     }
 }

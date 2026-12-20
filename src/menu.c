@@ -23,7 +23,17 @@ void changeData(Menu *self, Inventory **inventory){
 }
 
 void removeData(Menu *self, Inventory **inventory){foo(self, inventory);}
-void showData(Menu *self, Inventory **inventory){foo(self, inventory);}
+
+void showData(Menu *self, Inventory **inventory){
+    printInventory(*inventory);
+    resprintfln("..");
+    resprintfln("Press 'X' to continue");
+
+    int ch;
+    while ((ch = getchar() != 'X') && (ch != EOF));
+}
+
+
 void Exit(Menu  *self, Inventory **inventory){
     if (*inventory != NULL){
         free(*inventory);

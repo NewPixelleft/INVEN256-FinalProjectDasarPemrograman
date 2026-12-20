@@ -15,12 +15,38 @@
 //
 //     SetConsoleMode(hOut, dwMode);
 // }
+//
+
+const char *datafile = "data/maindata.txt";
 
 int main(void){
+    FILE *beginInFile = fopen(datafile, "r");
+    if (beginInFile == NULL){
+        resprintfln(ANSI_BOLD ANSI_FG_RED "ERROR: Failed to open data/maindata.txt");
+        getchar();
+        return 1;
+    }
+
+    Inventory *mainInventory = readInventory(beginInFile);
+    if (mainInventory == NULL){
+        resprintfln(ANSI_BOLD ANSI_FG_RED "ERROR: Failed to setup the main inventory storage!");
+        getchar();
+        return 2;
+    }
+    resprintfln(ANSI_FG_GREEN ANSI_BOLD "Succesfully loaded %zu items\n", mainInventory->size);
+    resprintfln("Press any key to continue");
+
+    getchar();
+
+    fclose(beginInFile);
+
     //enable_ansi();
+
     int chosenInput = MENUSIZE-1;
+
     enterAlternateScreen();
     clearTerminal();
+
     renderUIHeader("INVEN256 Inventory Management System");
 
     Inventory *tempInventory = (Inventory*)malloc(1 * sizeof(Inventory));

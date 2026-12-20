@@ -1,0 +1,115 @@
+GROUP 1 "Semen"
+ITEM 10001
+    NAME    "Semen Gresik"
+    DESC    "Semen Portland 50 kg"
+    PRICE   65000
+ENDITEM
+ITEM 10002
+    NAME    "Semen Tiga Roda"
+    DESC    "Semen Portland 50 kg"
+    PRICE   67000
+ENDITEM
+ITEM 10003
+    NAME    "Semen Merah Putih"
+    DESC    "Semen Portland 50 kg"
+    PRICE   63000
+ENDITEM
+ITEM 10004
+    NAME    "Dynamix"
+    DESC    "Semen Portland komposit 50 kg"
+    PRICE   68000
+ENDITEM
+ENDGROUP
+
+GROUP 2 "Cat"
+ITEM 20001
+    NAME    "Nippon Paint"
+    DESC    "Cat premium anti air"
+    PRICE   150000
+ENDITEM
+ITEM 20002
+    NAME    "Dulux Pentalite"
+    DESC    "Cat tembok interior"
+    PRICE   185000
+ENDITEM
+ITEM 20003
+    NAME    "Avian Brands"
+    DESC    "Cat tembok interior warna putih"
+    PRICE   125000
+ENDITEM
+ITEM 20004
+    NAME    "Mowilex Weathercoat"
+    DESC    "Cat eksterior tahan cuaca"
+    PRICE   275000
+ENDITEM
+ENDGROUP
+
+GROUP 3 "Keramik"
+ITEM 30001
+    NAME    "Mulia Putih"
+    DESC    "Keramik lantai polos ukuran 40x40 cm"
+    PRICE   65000
+ENDITEM
+ITEM 30002
+    NAME    "Roman Marmer"
+    DESC    "Keramik lantai motif marmer ukuran 60x60 cm"
+    PRICE   125000
+ENDITEM
+ITEM 30003
+    NAME    "Mulia Abu"
+    DESC    "Keramik lantai abu-abu ukuran 40x40 cm"
+    PRICE   70000
+ENDITEM
+ITEM 30004
+    NAME    "Roman Wood"
+    DESC    "Keramik motif kayu ukuran 60x60 cm"
+    PRICE   135000
+ENDITEM
+ENDGROUP
+
+GROUP 4 "Sanitasi"
+ITEM 40001
+    NAME    "Toto CW421J"
+    DESC    "Kloset duduk berbahan keramik"
+    PRICE   1250000
+ENDITEM
+ITEM 40002
+    NAME    "American Standard"
+    DESC    "Wastafel keramik kamar mandi"
+    PRICE   850000
+ENDITEM
+ITEM 40003
+    NAME    "Onda Shower"
+    DESC    "Set perlengkapan shower kamar mandi"
+    PRICE   450000
+ENDITEM
+ITEM 40004
+    NAME    "Onda Keran"
+    DESC    "Keran air berbahan logam"
+    PRICE   85000
+ENDITEM
+ENDGROUP
+
+GROUP 5 "Elektronik"
+ITEM 50001
+    NAME    "Philips LED"
+    DESC    "Lampu LED 12 watt"
+    PRICE   45000
+ENDITEM
+ITEM 50002
+    NAME    "Broco Stop Kontak"
+    DESC    "Stop kontak listrik standar"
+    PRICE   35000
+ENDITEM
+ITEM 50003
+    NAME    "Panasonic Saklar"
+    DESC    "Saklar tunggal satu arah"
+    PRICE   28000
+ENDITEM
+ITEM 50004
+    NAME    "Eterna NYM"
+    DESC    "Kabel listrik NYM 2x1.5 mm"
+    PRICE   12000
+ENDITEM
+ENDGROUP
+

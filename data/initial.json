@@ -1,0 +1,124 @@
+{
+  "categories": [
+    {
+      "id": 1,
+      "name": "semen",
+      "items": [
+        {
+          "id": 101,
+          "name": "Semen Gresik",
+          "description": "Semen Portland 50 kg",
+          "price": 65000
+        },
+        {
+          "id": 102,
+          "name": "Semen Tiga Roda",
+          "description": "Semen Portland 50 kg",
+          "price": 67000
+        },
+        {
+          "id": 103,
+          "name": "Semen Merah Putih",
+          "description": "Semen Portland 50 kg",
+          "price": 63000
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "name": "cat",
+      "items": [
+        {
+          "id": 201,
+          "name": "Cat Avian Putih",
+          "description": "Cat tembok interior warna putih",
+          "price": 125000
+        },
+        {
+          "id": 202,
+          "name": "Dulux Weatherproof",
+          "description": "Cat eksterior tahan cuaca",
+          "price": 285000
+        },
+        {
+          "id": 203,
+          "name": "Nippon Paint",
+          "description": "Cat kayu dan besi",
+          "price": 95000
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "name": "keramik",
+      "items": [
+        {
+          "id": 301,
+          "name": "Keramik Putih Polos",
+          "description": "Keramik lantai ukuran 40x40 cm",
+          "price": 65000
+        },
+        {
+          "id": 302,
+          "name": "Keramik Motif Marmer",
+          "description": "Keramik lantai ukuran 60x60 cm",
+          "price": 125000
+        },
+        {
+          "id": 303,
+          "name": "Keramik Motif Kayu",
+          "description": "Keramik lantai ukuran 60x60 cm",
+          "price": 135000
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "name": "sanitasi",
+      "items": [
+        {
+          "id": 401,
+          "name": "Kloset Duduk",
+          "description": "Kloset duduk berbahan keramik",
+          "price": 1250000
+        },
+        {
+          "id": 402,
+          "name": "Wastafel",
+          "description": "Wastafel keramik kamar mandi",
+          "price": 850000
+        },
+        {
+          "id": 403,
+          "name": "Shower Set",
+          "description": "Set perlengkapan shower kamar mandi",
+          "price": 450000
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "name": "elektronik",
+      "items": [
+        {
+          "id": 501,
+          "name": "Lampu LED Philips",
+          "description": "Lampu LED 12 watt",
+          "price": 45000
+        },
+        {
+          "id": 502,
+          "name": "Stop Kontak Broco",
+          "description": "Stop kontak listrik standar",
+          "price": 35000
+        },
+        {
+          "id": 503,
+          "name": "Kabel NYM Eterna",
+          "description": "Kabel listrik NYM 2x1.5 mm",
+          "price": 12000
+        }
+      ]
+    }
+  ]
+}

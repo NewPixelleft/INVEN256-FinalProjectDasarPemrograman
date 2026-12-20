@@ -1,0 +1,8 @@
+INVEN256 INVENTORY MANAGEMENT TOOL 
+
+[T] tambah data
+[u] ubah data 
+[h] hapus data 
+[l] tampilkan data 
+
+[k] keluar

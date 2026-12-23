@@ -5,6 +5,9 @@
     #include <conio.h> // -> only for windows
     #include <stdarg.h>
     #include <stdio.h>
+    #include <stdlib.h>
+    #include <ctype.h>  
+    #include <string.h>
     #include "ansi_chars.h" 
 
 // for ANSI escape sequences inputs only
@@ -20,6 +23,8 @@
     #define WITHFLUSH 1 
     #define NOFLUSH 0
 
+#define NPOS SIZE_MAX
+
 enum charInput {
     arrow_up,
     arrow_down,
@@ -27,8 +32,8 @@ enum charInput {
     arrow_right,
     
     enter,
-    undo,
-    redo,
+    // undo,
+    // redo,
 
     none,
     inputCOUNT
@@ -36,6 +41,7 @@ enum charInput {
 
 // menu struct 
 
+int isNum(int ch);
 int get_char_input(void);
 void resprintf(const char *fmt, ...);
 void resprintfln(const char *fmt, ...);
@@ -50,5 +56,6 @@ void moveCursorUp(int n, int __flushstatus);
 void removeContentBelow(int __flushstatus);
 void removeNLinesUp(int n);
 void removeBelowN(int n);
+// void clearTerminal()
 
-
+size_t getSizeNumFromStr(const char *str);

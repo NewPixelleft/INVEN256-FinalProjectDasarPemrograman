@@ -2,7 +2,8 @@
 
 #include "inven_io.h"
 #include "inven_data.h"
-#include "stdlib.h"
+#include <stdlib.h>
+#include <ctype.h>
 
 typedef struct Menu {
     int menu_id;
@@ -18,8 +19,8 @@ void removeData(Menu *self, Inventory **inventory);
 void showData(Menu *self, Inventory **inventory);
 void Exit(Menu  *self, Inventory **inventory);
 
-void Undo(Menu *self, Inventory **inventory);
-void Redo(Menu *self, Inventory **inventory);
+// void Undo(Menu *self, Inventory **inventory);
+// void Redo(Menu *self, Inventory **inventory);
 
 enum id_menu {
     id_TambahData, id_UbahData, id_HapusData, id_TampilkanData, id_Exit, MENUSIZE

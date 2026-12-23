@@ -71,7 +71,7 @@ int main(void){
             }
         }
         // fflush(stdout);
-        
+        // if (chosenInput != ) 
         removeBelowN(4); 
     }
 }

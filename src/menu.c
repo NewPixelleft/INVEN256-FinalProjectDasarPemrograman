@@ -1,5 +1,6 @@
 #include "../lib/menu.h" 
 
+
 // menu implementation
 //
 //
@@ -13,6 +14,24 @@ void foo(Menu *self, Inventory **inventory){
 
     getchar();
 }
+size_t __getDataFromStr(Inventory *inventory, char *buffer){
+    buffer[strcspn(buffer, "\r\n")] = '\0';
+    size_t idx = getSizeNumFromStr(buffer);
+    if (idx == NPOS)
+        idx = searchItemByName(inventory, buffer);
+    if (idx >= inventory->size)
+        return NPOS;
+    return idx;
+}
+
+size_t __getDataFromInput(Inventory *inventory, char *buffer){
+    resprintfln(ANSI_FG_YELLOW "Enter the item's index OR the item's name: ");
+
+    fgets(buffer, sizeof(buffer), stdin);
+    buffer[strcspn(buffer, "\r\n")] = '\0';
+
+    return __getDataFromStr(inventory, buffer);
+}
 
 void addData(Menu *self, Inventory **inventory){
     foo(self, inventory);
@@ -22,15 +41,46 @@ void changeData(Menu *self, Inventory **inventory){
     foo(self, inventory);
 }
 
-void removeData(Menu *self, Inventory **inventory){foo(self, inventory);}
+void removeData(Menu *self, Inventory **inventory){
+    // try to remove item  
+    char buffer[256];
+    size_t idx = __getDataFromInput(*inventory, buffer); 
+    if (idx >= (*inventory)->size){
+        resprintfln(ANSI_FG_RED "No item of the name %s found", buffer);
+        return;
+    }
+
+    resprintfln(ANSI_FG_YELLOW"Are you sure to delete the following item?");
+    printItem(&(*inventory)->items[idx]);
+
+    resprintfln(ANSI_BG_WHITE ANSI_FG_BLACK"[Y] Yes [N] No");
+    int ch = getchar();
+    while (ch != 'Y' && ch != 'N')
+        ch = getchar();
+
+    if (ch == 'Y'){
+        removeItem((*inventory)->items, &(*inventory)->size, idx);
+        (*inventory)->isSorted = false;
+        resprintfln(ANSI_FG_GREEN"Removing item %zu successful", idx);
+        resprintfln("Press any key to continue");
+    }
+    removeNLinesUp(1);
+}
 
 void showData(Menu *self, Inventory **inventory){
+    if (!(*inventory)->isSorted)
+        sortInventory(*inventory);
+
     printInventory(*inventory);
     resprintfln("..");
     resprintfln("Press 'X' to continue");
 
     int ch;
-    while ((ch = getchar() != 'X') && (ch != EOF));
+    while ((ch = getchar() != 'X') && (ch != EOF)){
+        printf("\r");
+    }
+
+    removeNLinesUp(1);
 }
 
 

@@ -1,4 +1,4 @@
-GROUP 1
+GROUP 0
 ITEM 
     NAME    "Semen Gresik"
     DESC    "Semen Portland 50 kg"
@@ -21,7 +21,7 @@ ITEM 10004
 ENDITEM
 ENDGROUP
 
-GROUP 2
+GROUP 1
 ITEM 
     NAME    "Nippon Paint"
     DESC    "Cat premium anti air"
@@ -44,7 +44,7 @@ ITEM
 ENDITEM
 ENDGROUP
 
-GROUP 3 
+GROUP 2
 ITEM 
     NAME    "Mulia Putih"
     DESC    "Keramik lantai polos ukuran 40x40 cm"
@@ -67,7 +67,7 @@ ITEM
 ENDITEM
 ENDGROUP
 
-GROUP 4 
+GROUP 3
 ITEM 
     NAME    "Toto CW421J"
     DESC    "Kloset duduk berbahan keramik"
@@ -90,7 +90,7 @@ ITEM
 ENDITEM
 ENDGROUP
 
-GROUP 5
+GROUP 4
 ITEM 
     NAME    "Philips LED"
     DESC    "Lampu LED 12 watt"

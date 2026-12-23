@@ -10,6 +10,13 @@ const char *strFileIndicator[]= {
     [ITEMPRICE] = "PRICE"
 };
 
+const Item ITEM_BLANK = {
+    .type = 0,
+    .name = {0},
+    .desc = {0},
+    .price = 0
+};
+
 const char *typeName[] = {
     [semen] = "Semen",
     [cat] = "Cat",
@@ -24,6 +31,12 @@ int getFileIndicator(char buffer[]){
             return i;
     }
     return -1;
+}
+
+int isSameItemName(Item *a, Item *b){
+    if (strequal(a->name, b->name))
+        return 1;
+    return 0;
 }
 
 bool __itemCmpName(Item *first, Item *second){
@@ -118,10 +131,12 @@ int writeInventory (Inventory *inventory, FILE *file){
     return 1;
 }
 
+Item *__ItemRealloc(Item *__ItemBefore, size_t newSize){
+    return (Item*) realloc(__ItemBefore, newSize * sizeof(Item));
+}
+
 int __reallocInventory(Inventory *inventory){
-    Item *tmp = (Item*)realloc(inventory->items, 
-                (inventory->actualSize + CHUNK) * sizeof(Item)
-                );
+    Item *tmp = __ItemRealloc(inventory->items, inventory->actualSize + CHUNK); 
     if (tmp == NULL){
         return -1;
     }
@@ -130,6 +145,23 @@ int __reallocInventory(Inventory *inventory){
         inventory->actualSize += CHUNK;
         return 1;
     }
+}
+
+void removeItem(Item *items, size_t *size, int index){
+    checknull_void(items);
+    checknull_void(size);
+    if (index < 0 || (size_t)index >= *size)
+        return;
+    for (size_t i = index; i < *size - 1; i++){
+        items[i] = items[i + 1];
+    }
+    items[*size - 1] = ITEM_BLANK; 
+    (*size) --;
+}
+
+void fillEmptyInventory(Item *items, size_t size){
+    for (size_t i = 0; i < size; i++)
+        items[i] = ITEM_BLANK;
 }
 
 int addItem(Inventory *inventory, Item item){
@@ -155,18 +187,14 @@ void addRemaining(char *dest, size_t capacity, const char *src){
 }
 
 Item parseItemFromFile(FILE *file){
-    Item retval = {
-        .type = -1,
-        .name = "XXXNOTAVAILABLEXXX",
-        .desc = "-",
-        .price = -1
-    };
+    Item retval = ITEM_BLANK; 
 
     char buffer[1024];
     char indicator[128];
     int offset;
 
     while (fgets(buffer, sizeof(buffer), file) != NULL){
+        buffer[strcspn(buffer, "\n\r")] = '\0';
         offset = 0;
 
         if (sscanf(buffer, " %127s%n", indicator, &offset) != 1)
@@ -273,12 +301,27 @@ void printFormattedCurrency(float value){
 }
 
 void printItem(Item *item){
-    resprintfln(ANSI_BOLD   "[+] %s\n", item->name);
-    resprintfln(ANSI_ITALIC "    %s\n", typeName[max(item->type, 0)]);
-    resprintfln(            "    %s\n", item->desc);
+    resprintfln(ANSI_BOLD   "[+] %s", item->name);
+    resprintfln(ANSI_ITALIC "    %s", typeName[max(item->type, 0)]);
+    resprintfln(            "    %s", item->desc);
     resprintf(              "    ");
         printFormattedCurrency(item->price);
     resprintfln("");
+}
+
+size_t searchItemByName(Inventory *inventory, const char *str){
+    checknull_return(inventory, NPOS);
+    checknull_return(str, NPOS);
+
+    Item *itm = inventory->items;
+    for (size_t i = 0; i < inventory->size; i++){
+
+        // if item's name contains the typed name, we show it
+        if (strstr(itm[i].name, str) != NULL){
+            return i;
+        }
+    }
+    return NPOS;
 }
 
 void printInventory(Inventory *inventory){

@@ -4,6 +4,10 @@
 
 // inven_io.c
 
+int isNum(int ch){
+    return (ch <= '9') && (ch >= '0');
+}
+
 int get_char_input(void){
     int ch = getch();
 
@@ -19,8 +23,8 @@ int get_char_input(void){
         case ARROW_RIGHT:   returnValue = arrow_right; break;
 
         case ENTER:         returnValue = enter; break;
-        case UNDO:          returnValue = undo; break; 
-        case REDO:          returnValue = redo; break;
+        // case UNDO:          returnValue = undo; break; 
+        // case REDO:          returnValue = redo; break;
 
         default: returnValue = none;
     }
@@ -100,4 +104,18 @@ void removeBelowN(int n){
     removeContentBelow(WITHFLUSH);
 }
 
+size_t getSizeNumFromStr(const char *str){
+    if (str == NULL)
+        return SIZE_MAX;
 
+    size_t retval = 0;
+    for (size_t i = 0; i < strlen(str); i++){
+        retval *= 10;
+        if (i > 10 || !isNum(str[i])){
+            return NPOS;
+        }
+
+        retval += i;
+    } 
+    return retval;
+}

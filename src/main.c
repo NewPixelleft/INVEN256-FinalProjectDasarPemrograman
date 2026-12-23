@@ -52,14 +52,16 @@ int main(void){
     //
     // enterAlternateScreen();
     clearTerminal();
-
-    renderUIHeader("INVEN256 Inventory Management System");
+    //
+    // renderUIHeader(invenTitle);
 
     int n = MENUSIZE - 1;
     while(true){
         // render ui
-        resprintf(NEWLINE);
+        // resprintf(NEWLINE);
+        renderUIHeader(invenTitle);
         renderMenu(MenuPtr, MENUSIZE, chosenInput); 
+        resprintf(NEWLINE NEWLINE);
         //clearForInput();
         //
         fflush(stdout);
@@ -76,6 +78,7 @@ int main(void){
                 return 0;
             }
         }
+        clearTerminal();
         // fflush(stdout);
         // if (chosenInput != ) 
         // removeBelowN(4); 

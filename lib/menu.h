@@ -31,7 +31,7 @@ enum id_menu {
 // enum id_setup_menu {
 //     id_LoadBackup, id_LocateData, id_SetupData, setupMenuSIZE
 // };
-
+extern const char* invenTitle;
 extern Menu mTambahData;
 extern Menu mUbahData;
 extern Menu mHapusData;

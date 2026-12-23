@@ -59,22 +59,35 @@ void __merge(Item *__items, int l, int mid, int r){
     for (int i = 0; i < n2; i++) _t2[i] = __items[mid + i + 1];
 
     int i1 = 0, i2 = 0;
+    // while (i1 < n1 && i2 < n2) {
+    //     if (__itemCmpName(&_t1[i1], &_t2[i2])){
+    //         __items[l + i1 + i2] = _t1[i1++];
+    //     } 
+    //     else {
+    //         __items[l + i1 + i2] = _t2[i2++];
+    //     }
+    // }
+    //
+    // while (i1 < n1) {
+    //     __items[l + i1 + i2] =_t1[i1++];
+    // }
+    // while (i2 < n2) {
+    //     __items[l + i1 + i2] =_t2[i2++];
+    // }
+
+
     while (i1 < n1 && i2 < n2) {
-        if (__itemCmpName(&_t1[i1], &_t2[i2])){
-            __items[l + i1 + i2] = _t1[i1++];
-        } 
-        else {
-            __items[l + i1 + i2] = _t2[i2++];
+        int k = l + i1 + i2;
+        if (__itemCmpName(&_t1[i1], &_t2[i2])) {
+            __items[k] = _t1[i1];
+            i1++;
+        } else {
+            __items[k] = _t2[i2];
+            i2++;
         }
     }
-
-    while (i1 < n1) {
-        __items[l + i1 + i2] =_t1[i1++];
-    }
-    while (i2 < n2) {
-        __items[l + i1 + i2] =_t2[i2++];
-    }
-
+    while (i1 < n1) { __items[l + i1 + i2] = _t1[i1]; i1++; }
+    while (i2 < n2) { __items[l + i1 + i2] = _t2[i2]; i2++; }  
     free(_t1);
     free(_t2);
 }

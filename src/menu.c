@@ -4,6 +4,8 @@
 // menu implementation
 //
 //
+//
+const char *invenTitle = "INVEN 256 Inventory Management System";
 void renderBasicUI(){
     resprintfln(ANSI_BG_BLUE "%50s", "");
 }
@@ -25,10 +27,10 @@ size_t __getDataFromStr(Inventory *inventory, char *buffer){
     return idx;
 }
 
-size_t __getDataFromInput(Inventory *inventory, char *buffer){
+size_t __getDataFromInput(Inventory *inventory, char buffer[], size_t bufferSize){
     resprintfln(ANSI_FG_YELLOW "Enter the item's index OR the item's name: ");
 
-    fgets(buffer, sizeof(buffer), stdin);
+    fgets(buffer, bufferSize, stdin);
     buffer[strcspn(buffer, "\r\n")] = '\0';
 
     return __getDataFromStr(inventory, buffer);
@@ -311,7 +313,7 @@ void changeData(Menu *self, Inventory **inventory) {
 
     char buffer[512];
 
-    size_t sz = __getDataFromInput(*inventory, buffer);
+    size_t sz = __getDataFromInput(*inventory, buffer, sizeof(buffer));
 
     if (sz == NPOS) {
         resprintfln(
@@ -337,7 +339,7 @@ void changeData(Menu *self, Inventory **inventory) {
 void removeData(Menu *self, Inventory **inventory){
     // try to remove item  
     char buffer[256];
-    size_t idx = __getDataFromInput(*inventory, buffer); 
+    size_t idx = __getDataFromInput(*inventory, buffer, sizeof(buffer)); 
     if (idx >= (*inventory)->size){
         resprintfln(ANSI_FG_RED "No item of the name %s found", buffer);
         return;
@@ -477,8 +479,14 @@ void renderMenu(Menu *__mnPTR[], int __menusize, int choice){
 }
 
 void menuCallback(Menu *__menu, Inventory **inventory){
+    clearTerminal();
+    renderUIHeader(__menu->menu_name);
+
     __menu ->on_click(__menu, inventory);
-    removeNLinesUp(4);
+    
+    if (*inventory != NULL){
+        getchar();
+    }
 }
 
 

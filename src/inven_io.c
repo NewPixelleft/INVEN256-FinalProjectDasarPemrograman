@@ -105,8 +105,8 @@ void removeBelowN(int n){
 }
 
 size_t getSizeNumFromStr(const char *str){
-    if (str == NULL)
-        return SIZE_MAX;
+    if (str == NULL || strlen(str) <= 0)
+        return NPOS;
 
     size_t retval = 0;
     for (size_t i = 0; i < strlen(str); i++){
@@ -115,7 +115,7 @@ size_t getSizeNumFromStr(const char *str){
             return NPOS;
         }
 
-        retval += i;
+        retval += str[i] - '0';
     } 
     return retval;
 }

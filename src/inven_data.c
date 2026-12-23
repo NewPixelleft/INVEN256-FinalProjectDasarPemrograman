@@ -117,12 +117,15 @@ int writeInventory (Inventory *inventory, FILE *file){
     // foreach elements in inventory 
     if (inventory->size == 0)
         return -1;
-    
+    if (inventory->isSorted == false)
+        sortInventory(inventory);
     int groupcode = -1;
     for (size_t i = 0; i < inventory->size; i++){
         int currentGroup = inventory->items[i].type;
         if (currentGroup != groupcode){
-            fprintf(file, "\nENDGROUP\n\nGROUP %d\n", currentGroup);
+            if (i != 0)
+                fprintf(file, "\nENDGROUP\n");
+            fprintf(file, "\nGROUP %d\n", currentGroup);
             groupcode = currentGroup;
         }
         __writeItem(&inventory->items[i], file);
@@ -340,4 +343,90 @@ void freeInventory(Inventory *inventory){
     if (inventory->items != NULL)
         free(inventory->items);
     free(inventory);
+}
+
+
+
+static int __getCurrentTime(char *timestamp, size_t capacity) {
+    time_t now = time(NULL);
+    struct tm *local = localtime(&now);
+
+    if (local == NULL) {
+        timestamp[0] = '\0';
+        return 0;
+    }
+
+    if (strftime(timestamp, capacity,
+                 "%Y%m%d_%H%M%S", local) == 0) {
+        timestamp[0] = '\0';
+        return 0;
+    }
+
+    return 1;
+}
+
+static int __copyFileContent(FILE *in, FILE *out) {
+    if (in == NULL || out == NULL)
+        return 0;
+
+    char buffer[4096];
+    size_t bytesRead;
+
+    while ((bytesRead = fread(buffer, 1, sizeof(buffer), in)) > 0) {
+        if (fwrite(buffer, 1, bytesRead, out) != bytesRead)
+            return 0;
+    }
+
+    return !ferror(in) && !ferror(out);
+}
+
+void createBackup(FILE *f) {
+    if (f == NULL)
+        return;
+
+    char timestamp[32] = {0};
+
+    if (!__getCurrentTime(timestamp, sizeof(timestamp)))
+        return;
+
+    char path[512];
+    int written = snprintf(
+        path, sizeof(path),
+        "./data/BACKUP_%s.txt", timestamp
+    );
+
+    if (written < 0 || (size_t)written >= sizeof(path))
+        return;
+
+    long originalPos = ftell(f);
+    if (originalPos == -1L ||
+        fseek(f, 0, SEEK_SET) != 0)
+        return;
+
+    FILE *backup = fopen(path, "wb");
+
+    if (backup == NULL) {
+        fseek(f, originalPos, SEEK_SET);
+        return;
+    }
+
+    int success = __copyFileContent(f, backup);
+
+    if (fclose(backup) != 0)
+        success = 0;
+
+    clearerr(f);
+
+    if (fseek(f, originalPos, SEEK_SET) != 0)
+        success = 0;
+
+    if (!success) {
+        remove(path);
+        resprintfln(ANSI_FG_RED "Backup Creation Failed!");
+        return;
+    }
+
+    resprintfln(
+        ANSI_FG_GREEN "Backup created %s", path
+    );
 }

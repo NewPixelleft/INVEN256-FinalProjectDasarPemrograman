@@ -6,6 +6,7 @@
 #include <math.h>
 #include <ctype.h>
 #include <stdbool.h>
+#include <time.h>
 #include "../lib/inven_io.h"
 
 #define strequal(a, b) (strcmp(a, b) == 0)
@@ -73,5 +74,6 @@ void freeInventory(Inventory *inventory);
 void printFormattedCurrency(float value);
 void printItem(Item *item);
 void printInventory(Inventory *inventory);
+void createBackup(FILE *f);
 size_t searchItemByName(Inventory *inventory, const char *name);
 

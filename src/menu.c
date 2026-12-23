@@ -60,8 +60,7 @@ static int __readCategory(void) {
     char buffer[32];
     char *endptr;
 
-    resprintfln(ANSI_BOLD "Pilih kategori:");
-
+    resprintfln(ANSI_BOLD "Choose category:");
     for (int i = 0; i <= elektronik; i++) {
         resprintfln("[%d] %s", i + 1, typeName[i]);
     }
@@ -105,7 +104,7 @@ static int __readPrice(float *price) {
     return 1;
 }
 void addData(Menu *self, Inventory **inventory){
-    foo(self, inventory);
+    // foo(self, inventory);
     (void)self;
 
     if (inventory == NULL || *inventory == NULL) {
@@ -115,20 +114,17 @@ void addData(Menu *self, Inventory **inventory){
 
     Item newItem = {0};
 
-    resprintfln(NEWLINE ANSI_BOLD ANSI_FG_YELLOW
-                "========== TAMBAH DATA ==========");
-
-    // Category
+    resprintfln(NEWLINE ANSI_BOLD ANSI_FG_YELLOW "Adding new data");
     newItem.type = __readCategory();
 
     if (newItem.type == -1) {
-        resprintfln(ANSI_FG_RED "Kategori tidak valid!");
+        resprintfln(ANSI_FG_RED "Invalid category!");
         return;
     }
-    if (!__readLine("Nama barang: ", newItem.name, sizeof(newItem.name))) {
+    if (!__readLine("Item name  : ", newItem.name, sizeof(newItem.name))) {
         return;
     }
-    if (!__readLine("Deskripsi: ", newItem.desc, sizeof(newItem.desc))) {
+    if (!__readLine("Description: ", newItem.desc, sizeof(newItem.desc))) {
         return;
     }
     if (!__readPrice(&newItem.price)) {
@@ -137,26 +133,205 @@ void addData(Menu *self, Inventory **inventory){
     }
 
     if (!isValidItem(&newItem)) {
-        resprintfln(ANSI_FG_RED "Data barang tidak valid!");
+        resprintfln(ANSI_FG_RED "Invalid data");
         return;
     }
     if (addItem(*inventory, newItem) != 1) {
-        resprintfln(ANSI_FG_RED "Gagal mengalokasikan memori!");
+        resprintfln(ANSI_FG_RED "Failed to allocate memory!");
         return;
     }
 
     sortInventory(*inventory);
     resprintfln(NEWLINE ANSI_FG_GREEN ANSI_BOLD "Item successfully added");
-
     printItem(&newItem);
-
     resprintfln(ANSI_FG_YELLOW "Press any key to continue");
 
     getchar();
 }
 
-void changeData(Menu *self, Inventory **inventory){
-    foo(self, inventory);
+
+static int __readEditField(const char *prompt, char *buffer, size_t capacity) {
+    resprintf("%s", prompt);
+    fflush(stdout);
+
+    if (fgets(buffer, capacity, stdin) == NULL)
+        return 0;
+
+    size_t len = strlen(buffer);
+
+    if (len > 0 && buffer[len - 1] == '\n') {
+        buffer[--len] = '\0';
+    }
+    else if (!feof(stdin)) {
+        int ch;
+        while ((ch = getchar()) != '\n' && ch != EOF);
+        resprintfln(ANSI_FG_RED "Input too long!");
+        return 0;
+    }
+
+    return 1;
+}
+
+void __editData(Item *__editingData) {
+    if (__editingData == NULL)
+        return;
+
+    Item updated = *__editingData;
+    char buffer[512];
+    char *endptr;
+
+    resprintfln(NEWLINE ANSI_BOLD "EDITING ITEM");
+
+    resprintfln(ANSI_FG_YELLOW "Current Category: %s [%d]",
+        typeName[updated.type],
+        updated.type
+    );
+
+    resprintfln("Available categories:");
+
+    for (int i = 0; i <= elektronik; i++)
+        resprintfln("[%d] %s", i, typeName[i]);
+
+    if (!__readEditField(
+        "New Category (ENTER to keep): ",
+        buffer, sizeof(buffer)
+    ))
+        return;
+
+    if (buffer[0] != '\0') {
+        long value = strtol(buffer, &endptr, 10);
+
+        while (isspace((unsigned char)*endptr))
+            endptr++;
+
+        if (endptr == buffer || *endptr != '\0' ||
+            value < semen || value > elektronik) {
+            resprintfln(ANSI_FG_RED "Invalid category!");
+            return;
+        }
+
+        updated.type = (int)value;
+    }
+
+    resprintfln(
+        ANSI_FG_YELLOW "Current Name: %s",
+        updated.name
+    );
+
+    if (!__readEditField(
+        "New Name (ENTER to keep): ",
+        buffer, sizeof(buffer)
+    ))
+        return;
+
+    if (buffer[0] != '\0') {
+        if (strlen(buffer) >= sizeof(updated.name)) {
+            resprintfln(ANSI_FG_RED "Name too long!");
+            return;
+        }
+
+        strcpy(updated.name, buffer);
+    }
+
+    // DESCRIPTION
+    resprintfln(
+        ANSI_FG_YELLOW "Current Description: %s",
+        updated.desc
+    );
+
+    if (!__readEditField(
+        "New Description (ENTER to keep): ",
+        buffer, sizeof(buffer)
+    ))
+        return;
+
+    if (buffer[0] != '\0') {
+        if (strlen(buffer) >= sizeof(updated.desc)) {
+            resprintfln(ANSI_FG_RED "Description too long!");
+            return;
+        }
+
+        strcpy(updated.desc, buffer);
+    }
+
+    // PRICE
+    resprintf(ANSI_FG_YELLOW "Current Price: ");
+    printFormattedCurrency(updated.price);
+    resprintfln("");
+
+    if (!__readEditField(
+        "New Price (ENTER to keep): ",
+        buffer, sizeof(buffer)
+    ))
+        return;
+
+    if (buffer[0] != '\0') {
+        float value = strtof(buffer, &endptr);
+
+        while (isspace((unsigned char)*endptr))
+            endptr++;
+
+        if (endptr == buffer || *endptr != '\0' ||
+            !isfinite(value) || value < 0) {
+            resprintfln(ANSI_FG_RED "Invalid price!");
+            return;
+        }
+
+        updated.price = value;
+    }
+
+    // VALIDATION
+    if (!isValidItem(&updated)) {
+        resprintfln(ANSI_FG_RED "Invalid item data!");
+        return;
+    }
+
+    // COMMIT
+    *__editingData = updated;
+
+    resprintfln(
+        NEWLINE ANSI_FG_GREEN ANSI_BOLD
+        "Item successfully updated!"
+    );
+
+    printItem(__editingData);
+
+    resprintfln("Press ENTER to continue...");
+    getchar();
+}
+
+void changeData(Menu *self, Inventory **inventory) {
+    (void)self;
+
+    if (inventory == NULL || *inventory == NULL ||
+        (*inventory)->size == 0) {
+        resprintfln(ANSI_FG_RED "The inventory is empty!");
+        return;
+    }
+
+    char buffer[512];
+
+    size_t sz = __getDataFromInput(*inventory, buffer);
+
+    if (sz == NPOS) {
+        resprintfln(
+            ANSI_FG_RED "No data of %s found",
+            buffer
+        );
+
+        resprintfln(ANSI_FG_YELLOW "Press any key to continue");
+        getchar();
+        return;
+    }
+
+    Item *target = &(*inventory)->items[sz];
+
+    Item original = *target;
+
+    __editData(target);
+
+    if (memcmp(&original, target, sizeof(Item)) != 0)
+        (*inventory)->isSorted = false;
 }
 
 void removeData(Menu *self, Inventory **inventory){
@@ -182,12 +357,13 @@ void removeData(Menu *self, Inventory **inventory){
         resprintfln(ANSI_FG_GREEN"Removing item %zu successful", idx);
         resprintfln("Press any key to continue");
     }
-    removeNLinesUp(1);
 }
 
 void showData(Menu *self, Inventory **inventory){
-    if (!(*inventory)->isSorted)
+    if (!(*inventory)->isSorted){
         sortInventory(*inventory);
+        (*inventory)->isSorted = true;
+    }
 
     printInventory(*inventory);
     resprintfln("..");
@@ -197,17 +373,27 @@ void showData(Menu *self, Inventory **inventory){
     while ((ch = getchar() != 'X') && (ch != EOF)){
         printf("\r");
     }
-
-    removeNLinesUp(1);
 }
 
 
 void Exit(Menu  *self, Inventory **inventory){
-    if (*inventory != NULL){
-        freeInventory(*inventory);
-        *inventory = NULL;
-        // exitAlternateScreen();
+    if (*inventory == NULL){
+        resprintfln(ANSI_FG_RED "Failed to access inventory!");
+        return;
     }
+    if (!(*inventory)->isSorted){
+        sortInventory(*inventory);
+        (*inventory)->isSorted = true;
+    }
+    FILE *out = fopen("./data/maindata.txt", "w");
+    if (!out){
+        resprintfln(ANSI_FG_RED "Failed to write into inventory!");
+        return;
+    }
+    writeInventory(*inventory, out);
+    freeInventory(*inventory);
+    *inventory = NULL;
+        // exitAlternateScreen();
 }
 
 // void Undo(Menu *self, Inventory **inventory){foo(self, inventory);}
@@ -292,6 +478,7 @@ void renderMenu(Menu *__mnPTR[], int __menusize, int choice){
 
 void menuCallback(Menu *__menu, Inventory **inventory){
     __menu ->on_click(__menu, inventory);
+    removeNLinesUp(4);
 }
 
 

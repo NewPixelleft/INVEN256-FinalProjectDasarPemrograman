@@ -19,7 +19,13 @@
 
 const char *datafile = "data/maindata.txt";
 
+void handleBackup(){
+    FILE *__dat = fopen(datafile, "rb");
+    createBackup(__dat); 
+}
+
 int main(void){
+    handleBackup();
     FILE *beginInFile = fopen(datafile, "r");
     if (beginInFile == NULL){
         resprintfln(ANSI_BOLD ANSI_FG_RED "ERROR: Failed to open data/maindata.txt");
@@ -72,6 +78,6 @@ int main(void){
         }
         // fflush(stdout);
         // if (chosenInput != ) 
-        removeBelowN(4); 
+        // removeBelowN(4); 
     }
 }

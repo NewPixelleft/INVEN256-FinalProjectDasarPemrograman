@@ -93,6 +93,7 @@ void sortInventory(Inventory *inventory){
         return;
     }
     __mergeSort(inventory->items, 0, inventory->size -1);
+    inventory->isSorted = true;
 }
 
 bool isValidItem(Item *item){
@@ -104,9 +105,9 @@ bool isValidItem(Item *item){
 void __writeItem(const Item *item, FILE *file){
     fprintf(file, "\nITEM\n");
 
-    fprintf(file, "\tNAME\t\"%s\"\n", item->name);
-    fprintf(file, "\tDESC\t\"%s\"\n", item->desc);
-    fprintf(file, "\tPRICE\t\"%.2f\"\n", item->price); 
+    fprintf(file, "\tNAME\t%s\n", item->name);
+    fprintf(file, "\tDESC\t%s\n", item->desc);
+    fprintf(file, "\tPRICE\t%.2f\n", item->price); 
 
     fprintf(file, "ENDITEM\n");
 }

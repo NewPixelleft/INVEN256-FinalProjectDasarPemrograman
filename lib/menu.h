@@ -4,6 +4,8 @@
 #include "inven_data.h"
 #include <stdlib.h>
 #include <ctype.h>
+#include <errno.h> 
+#include <limits.h>
 
 typedef struct Menu {
     int menu_id;

@@ -14,6 +14,7 @@ void foo(Menu *self, Inventory **inventory){
 
     getchar();
 }
+
 size_t __getDataFromStr(Inventory *inventory, char *buffer){
     buffer[strcspn(buffer, "\r\n")] = '\0';
     size_t idx = getSizeNumFromStr(buffer);
@@ -32,9 +33,126 @@ size_t __getDataFromInput(Inventory *inventory, char *buffer){
 
     return __getDataFromStr(inventory, buffer);
 }
+static int __readLine(const char *prompt, char *buffer, size_t capacity) {
+    resprintf("%s", prompt);
+    fflush(stdout);
 
+    if (fgets(buffer, capacity, stdin) == NULL)
+        return 0;
+
+    size_t len = strlen(buffer);
+
+    if (len > 0 && buffer[len - 1] == '\n') {
+        buffer[--len] = '\0';
+    }
+    else {
+        int ch;
+        while ((ch = getchar()) != '\n' && ch != EOF);
+
+        resprintfln(ANSI_FG_RED "INPUT MUST NOT EXCEED THE CURRENT BUFFER CAPACITY");
+        return 0;
+    }
+
+    return 1;
+}
+
+static int __readCategory(void) {
+    char buffer[32];
+    char *endptr;
+
+    resprintfln(ANSI_BOLD "Pilih kategori:");
+
+    for (int i = 0; i <= elektronik; i++) {
+        resprintfln("[%d] %s", i + 1, typeName[i]);
+    }
+
+    if (!__readLine("Kategori: ", buffer, sizeof(buffer)))
+        return -1;
+
+    errno = 0;
+    long choice = strtol(buffer, &endptr, 10);
+
+    while (isspace((unsigned char)*endptr))
+        endptr++;
+
+    if (errno || endptr == buffer || *endptr != '\0')
+        return -1;
+
+    if (choice < 1 || choice > elektronik + 1)
+        return -1;
+
+    return (int)choice - 1;
+}
+
+static int __readPrice(float *price) {
+    char buffer[128];
+    char *endptr;
+
+    if (!__readLine("Harga (Rp): ", buffer, sizeof(buffer)))
+        return 0;
+
+    errno = 0;
+    float value = strtof(buffer, &endptr);
+
+    while (isspace((unsigned char)*endptr))
+        endptr++;
+    if (errno || endptr == buffer || *endptr != '\0')
+        return 0;
+    if (!isfinite(value) || value < 0)
+        return 0;
+
+    *price = value;
+    return 1;
+}
 void addData(Menu *self, Inventory **inventory){
     foo(self, inventory);
+    (void)self;
+
+    if (inventory == NULL || *inventory == NULL) {
+        resprintfln(ANSI_FG_RED "Inventory tidak tersedia!");
+        return;
+    }
+
+    Item newItem = {0};
+
+    resprintfln(NEWLINE ANSI_BOLD ANSI_FG_YELLOW
+                "========== TAMBAH DATA ==========");
+
+    // Category
+    newItem.type = __readCategory();
+
+    if (newItem.type == -1) {
+        resprintfln(ANSI_FG_RED "Kategori tidak valid!");
+        return;
+    }
+    if (!__readLine("Nama barang: ", newItem.name, sizeof(newItem.name))) {
+        return;
+    }
+    if (!__readLine("Deskripsi: ", newItem.desc, sizeof(newItem.desc))) {
+        return;
+    }
+    if (!__readPrice(&newItem.price)) {
+        resprintfln(ANSI_FG_RED "Harga tidak valid!");
+        return;
+    }
+
+    if (!isValidItem(&newItem)) {
+        resprintfln(ANSI_FG_RED "Data barang tidak valid!");
+        return;
+    }
+    if (addItem(*inventory, newItem) != 1) {
+        resprintfln(ANSI_FG_RED "Gagal mengalokasikan memori!");
+        return;
+    }
+
+    sortInventory(*inventory);
+    resprintfln(NEWLINE ANSI_FG_GREEN ANSI_BOLD "Item successfully added");
+
+    printItem(&newItem);
+
+    resprintfln(ANSI_FG_YELLOW "Press any key to continue");
+
+    getchar();
 }
 
 void changeData(Menu *self, Inventory **inventory){
